@@ -89,7 +89,7 @@ export function ForkDialog({
   return (
     <>
       <button type="button" onClick={() => dialog.current?.showModal()} className={btnPrimary}>
-        Fork to my class
+        Fork lesson
       </button>
 
       <dialog
