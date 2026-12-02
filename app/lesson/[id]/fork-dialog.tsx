@@ -238,7 +238,7 @@ function Shoutout({
           </p>
         )}
         <div className="flex flex-wrap gap-2">
-          <a href={alternateLink} target="_blank" rel="noopener noreferrer" className={btnPrimary}>
+          <a href={alternateLink} target="_blank" rel="noopener noreferrer" onClick={onClose} className={btnPrimary}>
             Open in Classroom
           </a>
           <button type="button" onClick={onClose} className={btnSecondary}>

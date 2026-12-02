@@ -120,7 +120,7 @@ export default async function LessonsPage({ searchParams }: { searchParams: Prom
     <>
       <AppHeader current="lessons" profile={user} />
       <AutoRefresh active={syncing} />
-      <main className="mx-auto flex w-full max-w-6xl flex-1 flex-col gap-8 px-5 py-10">
+      <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-5 py-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div className="flex flex-col gap-1">
             <h1 className="text-3xl font-bold">My lessons</h1>

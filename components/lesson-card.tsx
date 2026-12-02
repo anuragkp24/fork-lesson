@@ -118,15 +118,15 @@ export type LibraryLesson = {
   description: string | null;
   topic_name: string | null;
   source_updated_at: string | null;
-  teacher: { name: string | null; email: string } | null;
-  course: { name: string; section: string | null } | null;
+  teacher: { name: string | null; email: string; school_id: string | null } | null;
+  course: { name: string; section: string | null; subject: string | null; grade: string | null } | null;
   attachments: CardAttachment[];
 };
 
 // users!lessons_owner_id_fkey: saved_lessons is a second lessons-to-users path,
 // so a bare users embed is ambiguous (PGRST201).
 export const LIBRARY_LESSON_SELECT =
-  "id, owner_id, title, description, topic_name, source_updated_at, teacher:users!lessons_owner_id_fkey(name, email), course:courses(name, section), attachments(kind, mime_type, url, unsupported_type, position, library_file_id, thumbnail_path, thumbnail_version)";
+  "id, owner_id, title, description, topic_name, source_updated_at, teacher:users!lessons_owner_id_fkey(name, email, school_id), course:courses(name, section, subject, grade), attachments(kind, mime_type, url, unsupported_type, position, library_file_id, thumbnail_path, thumbnail_version)";
 
 // A Library or Saved card: class, teacher, top tags, how often it was forked,
 // and the Save button on everyone else's lessons.
