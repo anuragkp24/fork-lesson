@@ -103,7 +103,7 @@ export function LessonCard({
           )}
         </div>
       </div>
-      <div className="mx-0 mt-2.5 flex min-h-[38px] items-center justify-between gap-2 border-t border-line/60 px-3.5 py-2 text-xs">
+      <div className="mx-0 mt-2.5 flex min-h-[38px] flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-line/60 px-3.5 py-2 text-xs">
         <div className="relative z-10 flex min-w-0 items-center">{footerLeft}</div>
         <div className="relative z-10 flex shrink-0 items-center">{footerRight}</div>
       </div>

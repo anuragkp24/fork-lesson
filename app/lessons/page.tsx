@@ -3,6 +3,7 @@ import { AppHeader } from "@/components/app-header";
 import { ForkedCount, LIBRARY_LESSON_SELECT, LessonCard, LibraryCard, type LibraryLesson } from "@/components/lesson-card";
 import { SayThanks, ThanksSent } from "@/components/say-thanks";
 import type { MediaAttachment } from "@/lib/cards/media";
+import { classroomWorkUrl } from "@/lib/google/classroom-url";
 import { getAccessToken } from "@/lib/google/access-token";
 import { topTags } from "@/lib/hub/tags";
 import { forkThanksState, thanksBadge } from "@/lib/hub/thanks";
@@ -37,6 +38,7 @@ type Attachment = {
 
 type Lesson = {
   id: string;
+  google_coursework_id: string;
   title: string;
   description: string | null;
   topic_name: string | null;
@@ -50,6 +52,7 @@ type Lesson = {
 
 type Course = {
   id: string;
+  google_course_id: string;
   name: string;
   section: string | null;
   shared: boolean;
@@ -217,7 +220,7 @@ async function SavedLessons({ userId }: { userId: string }) {
     return <p className="text-sm text-muted">Tap Save on any lesson in the Library to keep it here.</p>;
   }
   return (
-    <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+    <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
       {lessons.map((lesson) => (
         <li key={lesson.id}>
           <LibraryCard
@@ -230,6 +233,24 @@ async function SavedLessons({ userId }: { userId: string }) {
         </li>
       ))}
     </ul>
+  );
+}
+
+function OpenInClassroom({ href }: { href: string }) {
+  return (
+    <a
+      href={href}
+      target="_blank"
+      rel="noopener noreferrer"
+      title="Open in Classroom"
+      aria-label="Open in Classroom"
+      className="inline-flex items-center gap-1 rounded-full border border-line px-2.5 py-1 text-xs font-semibold text-ink transition-colors hover:border-brand hover:text-brand"
+    >
+      Classroom
+      <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M6 3H3v10h10v-3M9 3h4v4M13 3 7 9" />
+      </svg>
+    </a>
   );
 }
 
@@ -253,7 +274,7 @@ async function MyLessons({ userId, showEmptyNote }: { userId: string; showEmptyN
   const { data: courses, error: coursesError } = await supabase
     .from("courses")
     .select(
-      "id, name, section, shared, share_decided, classroom_subject, classroom_levels, subject, grade, lessons(id, title, description, topic_name, source_updated_at, kind, classroom_state, fork_id, forked_from_lesson_id, attachments(id, position, kind, title, url, mime_type, unsupported_type, library_file_id, publish_error, thumbnail_path, thumbnail_version))"
+      "id, google_course_id, name, section, shared, share_decided, classroom_subject, classroom_levels, subject, grade, lessons(id, google_coursework_id, title, description, topic_name, source_updated_at, kind, classroom_state, fork_id, forked_from_lesson_id, attachments(id, position, kind, title, url, mime_type, unsupported_type, library_file_id, publish_error, thumbnail_path, thumbnail_version))"
     )
     .eq("owner_id", userId)
     .order("name")
@@ -323,13 +344,14 @@ async function MyLessons({ userId, showEmptyNote }: { userId: string; showEmptyN
           {groupByTopic([...course.lessons].sort(newestFirst)).map(([topic, lessons]) => (
             <div key={topic ?? "(none)"} className="flex flex-col gap-3">
               <h3 className="text-xs font-bold uppercase tracking-wider text-muted">{topic ?? "No topic"}</h3>
-              <ul className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+              <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-5">
                 {lessons.map((lesson) => {
                   const isFork = lesson.kind === "fork";
                   const originalId = lesson.forked_from_lesson_id;
                   const originalVisible = originalTeacher.has(originalId ?? "");
                   // A fork has no page of its own: the original lesson is the hub.
                   const href = isFork ? (originalVisible ? `/lesson/${originalId}` : null) : `/lesson/${lesson.id}`;
+                  const classroomUrl = classroomWorkUrl(course.google_course_id, lesson.google_coursework_id);
                   const status = isFork ? myForkStatus(lesson.classroom_state) : null;
                   const own = countsById.get(lesson.id);
                   const badge = isFork ? null : thanksBadge({ thanks: own?.thanks, newThanks: own?.new_thanks });
@@ -390,14 +412,18 @@ async function MyLessons({ userId, showEmptyNote }: { userId: string; showEmptyN
                         }
                         footerRight={
                           isFork ? (
-                            <>
+                            <div className="flex items-center gap-2">
                               {thanks === "sent" && <ThanksSent />}
                               {thanks === "can-thank" && lesson.fork_id && (
                                 <SayThanks forkId={lesson.fork_id} authorName={authorName} />
                               )}
-                            </>
+                              <OpenInClassroom href={classroomUrl} />
+                            </div>
                           ) : (
-                            <ForkedCount count={own?.forks ?? 0} />
+                            <div className="flex items-center gap-3">
+                              <ForkedCount count={own?.forks ?? 0} />
+                              <OpenInClassroom href={classroomUrl} />
+                            </div>
                           )
                         }
                       />
